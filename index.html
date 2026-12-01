@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TAYAL • MGX | Suivi Transport LIVE</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --header: #0f172a;
+      --header-btn: #1e293b;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --rose: #dc2626;
+      --rose-bg: #fee2e2;
+      --rose-text: #991b1b;
+      --green: #059669;
+      --green-bg: #d1fae5;
+      --green-text: #065f46;
+      --radius: 14px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      font-size: 15px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Prominent Top Notification Banner */
+    #notif-pill {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translate(-50%, -160%);
+      width: min(94vw, 440px);
+      background: #0f172a;
+      color: #ffffff;
+      border: 2px solid #3b82f6;
+      border-radius: 16px;
+      padding: 14px 16px;
+      z-index: 9999;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.45);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    #notif-pill.show { transform: translate(-50%, 0); }
+    .pill-row { display: flex; align-items: flex-start; gap: 12px; }
+    .pill-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: #dc2626; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .pill-title { font-size: 14px; font-weight: 800; color: #fff; }
+    .pill-body { font-size: 13px; color: #cbd5e1; margin-top: 3px; }
+    .pill-bar {
+      position: absolute; bottom: 0; left: 0; height: 4px; width: 100%;
+      background: #3b82f6; transform-origin: left;
+    }
+    #notif-pill.show .pill-bar { animation: shrinkBar 7s linear forwards; }
+    @keyframes shrinkBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+    /* Login Screen */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 42%, #eef2f6 42%, #eef2f6 100%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      padding: 7px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .login-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .login-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 26px;
+    }
+
+    .btn-viewer-main {
+      width: 100%;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28);
+    }
+    .btn-viewer-main:active { background: var(--primary-hover); }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ef4444;
+      display: inline-block;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3);
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-soft);
+      margin: 24px 0 16px;
+    }
+
+    .btn-toggle-op {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 9px 16px;
+      border-radius: 10px;
+    }
+    .btn-toggle-op:hover { background: #e2e8f0; }
+
+    #op-login-box {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-pin {
+      flex: 1;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.15em;
+      outline: none;
+    }
+    .input-pin:focus { border-color: var(--primary); background: #fff; }
+
+    .btn-pin-submit {
+      background: var(--header);
+      border: none;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 0 18px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .login-error {
+      color: var(--rose);
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    .signature {
+      margin-top: 22px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* App Shell Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--header);
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--header-btn);
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 10px;
+      height: 38px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn.notif-ok {
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+    .icon-btn.notif-warn {
+      border-color: #f59e0b;
+      color: #fde68a;
+    }
+
+    .conn-bar {
+      background: #e2e8f0;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .conn-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      margin-right: 6px;
+    }
+    .conn-dot.err { background: #dc2626; }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px 14px 44px;
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
+    }
+    .kpi-val.warn { color: var(--amber); }
+
+    /* Tabs (Operator) */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-2);
+      padding: 11px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Form Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .field { margin-bottom: 18px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .label {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 8px;
+    }
+
+    .seg-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .seg-btn {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .seg-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .seg-btn.active-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber-text);
+    }
+    .seg-btn.active-rose {
+      background: var(--rose-bg);
+      border-color: var(--rose);
+      color: var(--rose-text);
+    }
+
+    .line-picker-btn {
+      width: 100%;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .line-picker-btn.placeholder { color: var(--muted); font-weight: 600; }
+
+    .time-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .time-select-group {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .time-select {
+      flex: 1;
+      min-width: 0;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px 10px;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      text-align-last: center;
+      outline: none;
+      cursor: pointer;
+    }
+    .time-select:focus { border-color: var(--primary); background: #fff; }
+    .time-sep {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .input-std, .textarea-std {
+      width: 100%;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+    .input-std:focus, .textarea-std:focus { border-color: var(--primary); background: #fff; }
+    .textarea-std { min-height: 92px; resize: vertical; }
+
+    .btn-now {
+      background: var(--primary-soft);
+      border: 2px solid #bfdbfe;
+      color: var(--primary);
+      border-radius: 10px;
+      padding: 0 14px;
+      height: 48px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .photo-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-photo {
+      background: #f8fafc;
+      border: 2px dashed var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .photo-preview-wrap { position: relative; display: inline-block; }
+    .photo-preview {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      display: block;
+    }
+    .photo-remove {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--rose);
+      color: #fff;
+      border: 2px solid #fff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Incident Cards */
+    .feed {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .inc-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--amber);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .inc-card.type-autre { border-left-color: var(--rose); }
+
+    .inc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .badge-retard { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-autre { background: var(--rose-bg); color: var(--rose-text); }
+    .badge-sys { background: #e2e8f0; color: #1e293b; }
+    .badge-prest { background: var(--primary-soft); color: var(--primary); }
+    .badge-vu { background: var(--green-bg); color: var(--green-text); }
+
+    .inc-date {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .inc-line {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+      direction: auto;
+    }
+
+    .inc-meta {
+      font-size: 14px;
+      color: var(--text-2);
+      margin-bottom: 10px;
+    }
+    .inc-meta strong { color: var(--text); font-weight: 800; }
+
+    .inc-details {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 14.5px;
+      color: var(--text);
+      white-space: pre-wrap;
+      margin-bottom: 12px;
+      direction: auto;
+    }
+
+    .inc-photo {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      cursor: pointer;
+      display: block;
+    }
+
+    .viewer-note-box {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 14px;
+      color: var(--green-text);
+      margin-bottom: 12px;
+      direction: auto;
+    }
+
+    .inc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn-vu {
+      background: var(--green);
+      border: none;
+      color: #ffffff;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-note-toggle {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-del {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: var(--rose);
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    .note-editor {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 46px 18px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86vh;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+    }
+
+    .modal-head {
+      padding: 15px 18px;
+      background: var(--header);
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-title { font-size: 16px; font-weight: 800; }
+
+    .modal-close {
+      background: var(--header-btn);
+      border: 1px solid #334155;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+    }
+
+    .line-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .line-item {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: right;
+      direction: rtl;
+      cursor: pointer;
+    }
+    .line-item:hover { border-color: var(--primary); background: var(--primary-soft); }
+
+    .sql-box {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 11.5px;
+      color: #93c5fd;
+      white-space: pre-wrap;
+      margin-top: 8px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .lightbox-img {
+      max-width: 95vw;
+      max-height: 90vh;
+      border-radius: 12px;
+      border: 2px solid #fff;
+    }
+
+    .status-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 2000;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+      text-align: center;
+      max-width: 92vw;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Prominent Top Notification Banner -->
+  <div id="notif-pill">
+    <div class="pill-row">
+      <div class="pill-icon">🔔</div>
+      <div>
+        <div class="pill-title" id="pill-title">Nouveau signalement</div>
+        <div class="pill-body" id="pill-body"></div>
+      </div>
+    </div>
+    <div class="pill-bar"></div>
+  </div>
+
+  <!-- Status Toast -->
+  <div id="status-toast" class="status-toast hidden"></div>
+
+  <!-- LOGIN SCREEN -->
+  <section id="login-screen" class="hidden">
+    <div class="login-card">
+      <div class="brand-badge">TAYAL • MGX</div>
+      <h1 class="login-title">Suivi Transport LIVE</h1>
+      <p class="login-sub">Plateforme de suivi en temps réel des incidents et retards transport</p>
+
+      <button type="button" id="btn-enter-viewer" class="btn-viewer-main">
+        <span class="live-dot"></span>
+        <span>Accéder au Suivi LIVE</span>
+      </button>
+
+      <div class="divider"></div>
+
+      <button type="button" id="btn-show-op" class="btn-toggle-op">Accès Exploitation</button>
+
+      <div id="op-login-box" class="hidden">
+        <input type="password" id="op-pin-input" class="input-pin" inputmode="numeric" placeholder="Code d'accès" />
+        <button type="button" id="btn-op-submit" class="btn-pin-submit">Entrer</button>
+      </div>
+      <div id="login-error" class="login-error"></div>
+    </div>
+    <div class="signature">Créé par Adel Khedimi</div>
+  </section>
+
+  <!-- VIEWER SCREEN (SUIVI LIVE - SANS RECHERCHE NI FILTRES) -->
+  <section id="viewer-screen" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="live-pill"><span class="live-dot"></span> LIVE</span>
+        <div class="topbar-title">TAYAL • MGX | Suivi Transport</div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btn-viewer-notif" title="Statut des notifications">🔔</button>
+        <button type="button" class="icon-btn" id="btn-viewer-logout" title="Changer d'accès">Sortir</button>
+      </div>
+    </header>
+    <div class="conn-bar">
+      <span id="viewer-conn-status"><span class="conn-dot"></span>Connecté en direct</span>
+      <span id="viewer-last-sync"></span>
+    </div>
+
+    <main class="container">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Signalements du jour</div>
+          <div class="kpi-val" id="kpi-today">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">En attente de lecture</div>
+          <div class="kpi-val warn" id="kpi-unread">0</div>
+        </div>
+      </div>
+
+      <div id="viewer-feed" class="feed"></div>
+      <div class="signature">Créé par Adel Khedimi</div>
+    </main>
+  </section>
+
+  <!-- OPERATOR SCREEN (EXPLOITATION & SAISIE) -->
+  <section id="operator-screen" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title">TAYAL • MGX | Exploitation &amp; Saisie</div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="btn-open-settings" title="Configuration">⚙️</button>
+        <button type="button" class="icon-btn" id="btn-op-logout" title="Changer d'accès">Sortir</button>
+      </div>
+    </header>
+    <div class="conn-bar">
+      <span id="op-conn-status"><span class="conn-dot"></span>Cloud Supabase actif</span>
+      <span id="op-last-sync"></span>
+    </div>
+
+    <main class="container">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-new">Nouvelle saisie</button>
+        <button type="button" class="tab-btn" id="tab-hist">Historique (<span id="hist-count">0</span>)</button>
+      </div>
+
+      <!-- New Incident Form -->
+      <div id="panel-new" class="card">
+        <div class="field">
+          <span class="label">Système</span>
+          <div class="seg-2">
+            <button type="button" class="seg-btn active" data-sys="Surface">Surface (96)</button>
+            <button type="button" class="seg-btn" data-sys="Shift">Shift (28)</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">Ligne / Bus</span>
+          <button type="button" id="btn-open-lines" class="line-picker-btn placeholder">
+            <span id="selected-line-text">Sélectionner une ligne...</span>
+            <span>▾</span>
+          </button>
+        </div>
+
+        <div class="field">
+          <span class="label">Prestataire</span>
+          <div class="seg-2">
+            <button type="button" class="seg-btn active" data-prest="KTP">KTP</button>
+            <button type="button" class="seg-btn" data-prest="BTP">BTP</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">Heure d'entrée du bus</span>
+          <div class="time-row">
+            <div class="time-select-group">
+              <select id="input-entry-hour" class="time-select" aria-label="Heure"></select>
+              <span class="time-sep">:</span>
+              <select id="input-entry-min" class="time-select" aria-label="Minute"></select>
+            </div>
+            <button type="button" id="btn-time-now" class="btn-now">Maintenant</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">Type de problème</span>
+          <div class="seg-2">
+            <button type="button" class="seg-btn active-amber" data-prob="Retard">Retard</button>
+            <button type="button" class="seg-btn" data-prob="Autre problème">Autre problème</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">Détails du problème</span>
+          <textarea id="input-details" class="textarea-std" placeholder="Décrivez le problème ou la cause du retard..."></textarea>
+        </div>
+
+        <div class="field">
+          <span class="label">Photo (optionnelle)</span>
+          <div class="photo-box">
+            <input type="file" id="input-photo" accept="image/*" class="hidden" />
+            <button type="button" id="btn-pick-photo" class="btn-photo">📷 Ajouter une photo</button>
+            <div id="photo-preview-wrap" class="photo-preview-wrap hidden">
+              <img id="photo-preview" class="photo-preview" alt="Aperçu" />
+              <button type="button" id="btn-remove-photo" class="photo-remove">×</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="btn-submit-incident" class="btn-submit">Envoyer le signalement</button>
+      </div>
+
+      <!-- Operator History -->
+      <div id="panel-hist" class="hidden">
+        <div id="op-feed" class="feed"></div>
+      </div>
+
+      <div class="signature">Créé par Adel Khedimi</div>
+    </main>
+  </section>
+
+  <!-- LINE PICKER MODAL -->
+  <div id="modal-lines" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="modal-lines-title">Choisir une ligne</div>
+        <button type="button" class="modal-close" id="btn-close-lines">×</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="line-search-input" class="input-std" placeholder="Rechercher une ligne..." dir="auto" />
+        <div id="line-list" class="line-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL (OPERATOR ONLY) -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">Configuration Cloud &amp; Push</div>
+        <button type="button" class="modal-close" id="btn-close-settings">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <span class="label">Supabase URL</span>
+          <input type="text" id="cfg-sb-url" class="input-std" placeholder="https://xxxx.supabase.co" />
+        </div>
+        <div class="field">
+          <span class="label">Supabase Anon / Publishable Key</span>
+          <input type="text" id="cfg-sb-key" class="input-std" placeholder="sb_publishable_..." />
+        </div>
+        <div class="field">
+          <span class="label">OneSignal App ID (Push écran verrouillé)</span>
+          <input type="text" id="cfg-os-app" class="input-std" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+        </div>
+        <div class="field">
+          <span class="label">OneSignal REST API Key</span>
+          <input type="password" id="cfg-os-key" class="input-std" placeholder="os_v2_app_... ou clé REST" />
+        </div>
+        <div class="seg-2" style="margin-bottom: 14px;">
+          <button type="button" id="btn-save-cfg" class="btn-submit" style="margin:0; padding:12px;">Enregistrer</button>
+          <button type="button" id="btn-test-push" class="btn-note-toggle" style="padding:12px;">Tester Push</button>
+        </div>
+
+        <div class="field">
+          <span class="label">SQL Supabase (à exécuter une fois)</span>
+          <button type="button" id="btn-copy-sql" class="btn-note-toggle" style="width:100%; margin-bottom:6px;">Copier le script SQL</button>
+          <div id="sql-code" class="sql-box">CREATE TABLE IF NOT EXISTS public.transport_incidents (
+  id TEXT PRIMARY KEY,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  system_type TEXT NOT NULL,
+  line_name TEXT NOT NULL,
+  prestataire TEXT NOT NULL,
+  entry_time TEXT NOT NULL,
+  problem_type TEXT NOT NULL,
+  details TEXT,
+  photo_data TEXT,
+  is_seen BOOLEAN DEFAULT FALSE,
+  seen_at TIMESTAMPTZ,
+  viewer_note TEXT
+);
+ALTER TABLE public.transport_incidents ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "allow_all" ON public.transport_incidents;
+CREATE POLICY "allow_all" ON public.transport_incidents FOR ALL USING (true) WITH CHECK (true);
+ALTER PUBLICATION supabase_realtime ADD TABLE public.transport_incidents;</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHOTO LIGHTBOX -->
+  <div id="modal-lightbox" class="modal-backdrop hidden">
+    <img id="lightbox-img" class="lightbox-img" alt="Photo incident" />
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const OP_CODE = "1998000";
+      const STORAGE_ROLE = "tayal_mgx_role_v3";
+      const STORAGE_DATA = "tayal_mgx_incidents_v3";
+      const STORAGE_CFG = "tayal_mgx_cfg_v3";
+      const DEFAULT_SB_URL = "https://gxalxkqzlwllkquirskc.supabase.co";
+      const DEFAULT_SB_KEY = "sb_publishable_xmPVIkZLOBXbKZTyTStHug_6T8Vz9nG";
+      const DEFAULT_OS_APP = "05bfa9b3-4a22-4274-be91-c0b26ee140a8";
+      const DEFAULT_OS_KEY = "7xlvyicezeuinm7hmi6nwz2q4";
+
+      const SURFACE_LINES = [
+        "المطمر مصابحية", "المطمر مقاديد", "المطمر بواكر", "سيدي محمد بن عودة 1",
+        "سيدي محمد بن عودة 2", "القلعة", "يلل 1", "يلل 2", "يلل سيدي مسعود", "بوازيد بلعسل",
+        "وادي السلام", "منداس", "واد الجمعة الشط", "واد الجمعة الملح", "زمورة 1", "زمورة 2",
+        "سيدي لزرق", "بن درقن الحمادنة", "ويتيام وادي الجمعة", "دار بن عبد الله",
+        "لعمامرة وادي الجمعة", "الرمكة", "اولاد يعيش 1", "أولاد يعيش 2", "عمي موسى",
+        "عمي موسى 2", "عين طارق 1", "عين طارق 2", "لحلاف 1", "لحلاف 2",
+        "مازونة خنانسة 01", "مازونة حساسنة 01", "مازونة حساسنة 02", "مازونة 01", "مازونة 02",
+        "دالاس", "رمان", "لاصاص", "الاتصالات", "اديال", "ديانسي", "باتوار", "بسطال",
+        "بسطال - بشميريك", "بشميريك", "لارمود", "طلاين", "مريايمة", "سيميطال",
+        "مستغانم أولاد مع الله", "مستغانم بوقيرات", "مستغانم عين تادلس", "مستغانم وادي الخير 1",
+        "سيدي خطاب", "مستغانم", "برمادية لحواش", "برمادية زراعية", "برمادية 800",
+        "برمادية شونطي", "برمادية 02", "واريزان 1", "واريزان 2", "واريزان 3",
+        "ولاد سيدي الميهوب", "مستغانم وادي الخير 2",
+        "مديونة + تامجد", "مديونة", "مديونة رنو", "رنو - سيدي عبد الله", "رنو - مازونة - القطار",
+        "بني زنطيس", "سيدي السعيد مديونة", "أولاد احمد", "حمري 1", "حمري 2", "سيدي بوعبدالله",
+        "المرجة 1", "المرجة 2", "المرجة 3", "واد رهيو شانيو - المرجة", "واد رهيو المستشفى",
+        "واد رهيو شبيرة", "واد رهيو شارة 1", "واد رهيو شارة 2", "واد رهيو الزناينية - المحطة",
+        "واد رهيو", "وادرهيو الزاوية", "واد رهيو - جديوية 1", "واد رهيو - جديوية 2",
+        "واد رهيو - جديوية 3", "واد رهيو - جديوية 4", "واد رهيو - جديوية - الحمادنة",
+        "جديوية", "شعبة الحمرة", "الحمادنة", "الحمادنة القرية بوركبة"
+      ];
+
+      const SHIFT_LINES = [
+        "الفغايلية", "سيدي خطاب", "المطمر", "سطال", "برمادية", "دلاس", "شميريك",
+        "وادي ارهيو", "المرجة", "واريزان", "عين طارق", "الرمكة", "أولاد يعيش",
+        "عمي موسى", "وادي الجمعة", "السمار", "مازونة", "مديونة", "الحمادنة",
+        "وادي السلام", "مريامة", "بني درقن", "سيدي محمد بن عودة", "الحمري",
+        "بني زنطيس", "يلل", "وادرهيو لحلاف", "وادرهيو - جديوية"
+      ];
+
+      let state = {
+        role: null,
+        incidents: [],
+        system: "Surface",
+        line: "",
+        prestataire: "KTP",
+        problem: "Retard",
+        photoData: null,
+        sbClient: null,
+        sbChannel: null,
+        bc: null,
+        audioCtx: null,
+        alertedIds: new Set(),
+        initialSyncDone: false,
+        pollTimer: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function safeGet(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val ? JSON.parse(val) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSet(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
+
+      function getConfig() {
+        const saved = safeGet(STORAGE_CFG, {});
+        return {
+          sbUrl: (saved.sbUrl && saved.sbUrl.trim()) ? saved.sbUrl.trim() : DEFAULT_SB_URL,
+          sbKey: (saved.sbKey && saved.sbKey.trim()) ? saved.sbKey.trim() : DEFAULT_SB_KEY,
+          osApp: (saved.osApp && saved.osApp.trim()) ? saved.osApp.trim() : DEFAULT_OS_APP,
+          osKey: (saved.osKey && saved.osKey.trim()) ? saved.osKey.trim() : DEFAULT_OS_KEY
+        };
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function populateTimeSelects() {
+        const hSel = $("input-entry-hour");
+        const mSel = $("input-entry-min");
+        if (!hSel || !mSel) return;
+        let hOpts = "";
+        for (let h = 0; h < 24; h++) {
+          const v = String(h).padStart(2, "0");
+          hOpts += `<option value="${v}">${v} h</option>`;
+        }
+        let mOpts = "";
+        for (let m = 0; m < 60; m++) {
+          const v = String(m).padStart(2, "0");
+          mOpts += `<option value="${v}">${v} min</option>`;
+        }
+        hSel.innerHTML = hOpts;
+        mSel.innerHTML = mOpts;
+      }
+
+      function setEntryTimeNow() {
+        const d = new Date();
+        const h = String(d.getHours()).padStart(2, "0");
+        const m = String(d.getMinutes()).padStart(2, "0");
+        if ($("input-entry-hour")) $("input-entry-hour").value = h;
+        if ($("input-entry-min")) $("input-entry-min").value = m;
+      }
+
+      function getEntryTimeStr() {
+        const h = $("input-entry-hour") ? $("input-entry-hour").value : "00";
+        const m = $("input-entry-min") ? $("input-entry-min").value : "00";
+        return h + ":" + m;
+      }
+
+      function formatDateTime(iso) {
+        try {
+          const d = new Date(iso);
+          return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) + " à " +
+                 d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function isToday(iso) {
+        try {
+          const d = new Date(iso);
+          const n = new Date();
+          return d.getFullYear() === n.getFullYear() &&
+                 d.getMonth() === n.getMonth() &&
+                 d.getDate() === n.getDate();
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function showToast(msg) {
+        const el = $("status-toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add("hidden"), 3200);
+      }
+
+      function setConnStatus(ok, text) {
+        const html = `<span class="conn-dot ${ok ? "" : "err"}"></span>${escapeHtml(text)}`;
+        if ($("viewer-conn-status")) $("viewer-conn-status").innerHTML = html;
+        if ($("op-conn-status")) $("op-conn-status").innerHTML = html;
+        const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        if ($("viewer-last-sync")) $("viewer-last-sync").textContent = "MAJ " + now;
+        if ($("op-last-sync")) $("op-last-sync").textContent = "MAJ " + now;
+      }
+
+      function unlockAudio() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!state.audioCtx) state.audioCtx = new AudioCtx();
+          if (state.audioCtx.state === "suspended") state.audioCtx.resume();
+        } catch (e) {}
+      }
+
+      function playChime() {
+        try {
+          unlockAudio();
+          if (!state.audioCtx) return;
+          const ctx = state.audioCtx;
+          [880, 1174, 1318].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.22, ctx.currentTime + i * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.12);
+            osc.stop(ctx.currentTime + i * 0.12 + 0.3);
+          });
+        } catch (e) {}
+      }
+
+      function updateNotifBtnUI() {
+        const btn = $("btn-viewer-notif");
+        if (!btn) return;
+        btn.classList.remove("notif-ok", "notif-warn");
+        if (!("Notification" in window)) {
+          btn.textContent = "🔔 Son";
+          btn.classList.add("notif-warn");
+          return;
+        }
+        if (Notification.permission === "granted") {
+          btn.textContent = "🔔 Actif";
+          btn.classList.add("notif-ok");
+        } else if (Notification.permission === "denied") {
+          btn.textContent = "🔕 Bloqué";
+          btn.classList.add("notif-warn");
+        } else {
+          btn.textContent = "🔔 Activer";
+          btn.classList.add("notif-warn");
+        }
+      }
+
+      async function showNativeSystemNotification(title, body, tag) {
+        if (!("Notification" in window) || Notification.permission !== "granted") return;
+        try {
+          // Safe check: only use ServiceWorker if one is actually registered (avoids hanging .ready Promise)
+          if ("serviceWorker" in navigator) {
+            const reg = await navigator.serviceWorker.getRegistration();
+            if (reg && typeof reg.showNotification === "function") {
+              await reg.showNotification(title, {
+                body: body,
+                vibrate: [250, 100, 250],
+                tag: tag || ("tayal_" + Date.now()),
+                renotify: true
+              });
+              return;
+            }
+          }
+          // Fallback to standard Notification constructor (works on Desktop & supported browsers)
+          new Notification(title, { body: body, tag: tag || ("tayal_" + Date.now()) });
+        } catch (e) {}
+      }
+
+      function triggerViewerAlert(inc, force) {
+        if (!inc) return;
+        if (!force && inc.id) {
+          if (state.alertedIds.has(inc.id)) return;
+          state.alertedIds.add(inc.id);
+        }
+
+        const title = inc.problem_type + " • " + inc.line_name;
+        const body = inc.system_type + " | " + inc.prestataire + " | Entrée : " + inc.entry_time +
+          (inc.details ? " — " + inc.details : "");
+
+        // 1. Prominent in-app banner
+        const pill = $("notif-pill");
+        $("pill-title").textContent = title;
+        $("pill-body").textContent = body;
+        pill.classList.remove("show");
+        void pill.offsetWidth;
+        pill.classList.add("show");
+        clearTimeout(pill._t);
+        pill._t = setTimeout(() => pill.classList.remove("show"), 7000);
+
+        // 2. Sound + Vibration
+        playChime();
+        try { if (navigator.vibrate) navigator.vibrate([250, 100, 250]); } catch (e) {}
+
+        // 3. System Notification (Top bar)
+        showNativeSystemNotification("TAYAL MGX • " + title, body, inc.id);
+
+        // 4. Tab title flash
+        const origTitle = "TAYAL • MGX | Suivi Transport LIVE";
+        document.title = "🔴 " + title;
+        setTimeout(() => { document.title = origTitle; }, 8000);
+      }
+
+      async function requestNotificationsAuto(showFeedback) {
+        unlockAudio();
+        const isSecure = window.location.protocol === "https:" || window.location.hostname === "localhost";
+
+        if (!("Notification" in window)) {
+          if (showFeedback) showToast("Alertes visuelles et sonores activées ✓");
+          updateNotifBtnUI();
+          return;
+        }
+
+        if (!isSecure && window.location.protocol === "file:") {
+          if (showFeedback) {
+            showToast("Mode fichier local : alerte sonore active. Pour la barre téléphone, hébergez en HTTPS.");
+          }
+          updateNotifBtnUI();
+          return;
+        }
+
+        try {
+          if (Notification.permission === "default") {
+            await Notification.requestPermission();
+          }
+          updateNotifBtnUI();
+
+          if (Notification.permission === "granted" && showFeedback) {
+            triggerViewerAlert({
+              id: "test_" + Date.now(),
+              problem_type: "Test Notification",
+              line_name: "TAYAL • MGX",
+              system_type: "LIVE",
+              prestataire: "Système",
+              entry_time: getEntryTimeStr(),
+              details: "Les alertes fonctionnent correctement."
+            }, true);
+          } else if (Notification.permission === "denied" && showFeedback) {
+            showToast("Notifications bloquées dans les paramètres du navigateur.");
+          }
+        } catch (e) {}
+
+        try {
+          const cfg = getConfig();
+          if (cfg.osApp && isSecure) {
+            initOneSignal(cfg.osApp, true);
+          }
+        } catch (e) {}
+      }
+
+      function registerLocalServiceWorker() {
+        // Handled by OneSignalSDKWorker.js on GitHub Pages subpath
+      }
+
+      function getBaseScopePath() {
+        const p = window.location.pathname;
+        if (p.endsWith("/")) return p;
+        const idx = p.lastIndexOf("/");
+        return idx >= 0 ? p.slice(0, idx + 1) : "/";
+      }
+
+      function initOneSignal(appId, askPermission) {
+        try {
+          if (!appId) return;
+          const scopePath = getBaseScopePath();
+          if (!document.getElementById("os-sdk-script")) {
+            const s = document.createElement("script");
+            s.id = "os-sdk-script";
+            s.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
+            s.defer = true;
+            document.head.appendChild(s);
+          }
+          window.OneSignalDeferred = window.OneSignalDeferred || [];
+          window.OneSignalDeferred.push(async function (OneSignal) {
+            try {
+              if (!window.__osInitialized) {
+                window.__osInitialized = true;
+                await OneSignal.init({
+                  appId: appId,
+                  serviceWorkerParam: { scope: scopePath },
+                  serviceWorkerPath: scopePath + "OneSignalSDKWorker.js",
+                  allowLocalhostAsSecureOrigin: true
+                });
+              }
+              if (state.role === "viewer") {
+                await OneSignal.User.addTag("role", "viewer");
+                if (askPermission) {
+                  await OneSignal.Notifications.requestPermission();
+                }
+                if (OneSignal.User && OneSignal.User.PushSubscription) {
+                  await OneSignal.User.PushSubscription.optIn();
+                }
+              }
+            } catch (e) {}
+          });
+        } catch (e) {}
+      }
+
+      async function sendOneSignalPush(title, message) {
+        const cfg = getConfig();
+        if (!cfg.osApp || !cfg.osKey) return false;
+        try {
+          const rawKey = cfg.osKey.trim();
+          const authHeader = rawKey.startsWith("os_v2_") ? ("Key " + rawKey) : ("Basic " + rawKey);
+          const res = await fetch("https://api.onesignal.com/notifications?c=push", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": authHeader
+            },
+            body: JSON.stringify({
+              app_id: cfg.osApp.trim(),
+              target_channel: "push",
+              filters: [{ field: "tag", key: "role", relation: "=", value: "viewer" }],
+              headings: { en: title, fr: title },
+              contents: { en: message, fr: message },
+              url: window.location.origin + getBaseScopePath()
+            })
+          });
+          return res.ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      /* Data Layer */
+      function loadLocalIncidents() {
+        state.incidents = safeGet(STORAGE_DATA, []);
+      }
+
+      function saveLocalIncidents() {
+        safeSet(STORAGE_DATA, state.incidents);
+      }
+
+      function broadcastLocal(type, payload) {
+        try {
+          if (state.bc) state.bc.postMessage({ type, payload });
+        } catch (e) {}
+      }
+
+      function initLocalSync() {
+        try {
+          if ("BroadcastChannel" in window) {
+            state.bc = new BroadcastChannel("tayal_mgx_live_channel");
+            state.bc.onmessage = (ev) => {
+              if (!ev.data) return;
+              loadLocalIncidents();
+              renderAll();
+              if (ev.data.type === "NEW" && state.role === "viewer") {
+                triggerViewerAlert(ev.data.payload, false);
+              }
+            };
+          }
+          window.addEventListener("storage", (e) => {
+            if (e.key === STORAGE_DATA) {
+              loadLocalIncidents();
+              renderAll();
+              if (state.role === "viewer" && state.incidents.length > 0) {
+                triggerViewerAlert(state.incidents[0], false);
+              }
+            }
+          });
+        } catch (e) {}
+      }
+
+      function initSupabaseIfConfigured() {
+        const cfg = getConfig();
+        if (!cfg.sbUrl || !cfg.sbKey) {
+          setConnStatus(false, "Supabase non configuré");
+          return;
+        }
+
+        function connect() {
+          try {
+            if (!window.supabase || !window.supabase.createClient) {
+              setConnStatus(false, "Chargement Supabase impossible (vérifiez internet)");
+              return;
+            }
+            if (state.sbChannel && state.sbClient) {
+              try { state.sbClient.removeChannel(state.sbChannel); } catch (e) {}
+            }
+            state.sbClient = window.supabase.createClient(cfg.sbUrl.trim(), cfg.sbKey.trim());
+            fetchFromSupabase(false);
+
+            state.sbChannel = state.sbClient
+              .channel("public:transport_incidents")
+              .on("postgres_changes", { event: "*", schema: "public", table: "transport_incidents" }, (payload) => {
+                if (payload.eventType === "INSERT" && state.role === "viewer" && payload.new) {
+                  triggerViewerAlert(payload.new, false);
+                }
+                fetchFromSupabase(true);
+              })
+              .subscribe((status) => {
+                if (status === "SUBSCRIBED") {
+                  setConnStatus(true, "Connecté en direct (Realtime)");
+                }
+              });
+
+            if (state.pollTimer) clearInterval(state.pollTimer);
+            state.pollTimer = setInterval(() => {
+              fetchFromSupabase(true);
+            }, 4000);
+          } catch (e) {
+            setConnStatus(false, "Erreur de connexion Supabase");
+          }
+        }
+
+        if (window.supabase && window.supabase.createClient) {
+          connect();
+        } else {
+          const s = document.createElement("script");
+          s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+          s.onload = connect;
+          s.onerror = () => setConnStatus(false, "Hors ligne (mode local)");
+          document.head.appendChild(s);
+        }
+      }
+
+      async function fetchFromSupabase(allowAlerts) {
+        if (!state.sbClient) return;
+        try {
+          const { data, error } = await state.sbClient
+            .from("transport_incidents")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(150);
+          if (error) {
+            setConnStatus(false, "Erreur SQL/Table Supabase");
+            return;
+          }
+          if (Array.isArray(data)) {
+            setConnStatus(true, "Connecté en direct");
+            if (!state.initialSyncDone) {
+              data.forEach((item) => state.alertedIds.add(item.id));
+              state.initialSyncDone = true;
+            } else if (allowAlerts && state.role === "viewer") {
+              const newOnes = data.filter((item) => !state.alertedIds.has(item.id));
+              if (newOnes.length > 0) {
+                triggerViewerAlert(newOnes[0], false);
+                newOnes.forEach((item) => state.alertedIds.add(item.id));
+              }
+            }
+            state.incidents = data;
+            saveLocalIncidents();
+            renderAll();
+          }
+        } catch (e) {
+          setConnStatus(false, "Connexion interrompue");
+        }
+      }
+
+      async function createIncident(inc) {
+        state.alertedIds.add(inc.id);
+        state.incidents.unshift(inc);
+        saveLocalIncidents();
+        renderAll();
+        broadcastLocal("NEW", inc);
+
+        let cloudOk = true;
+        if (state.sbClient) {
+          try {
+            const { error } = await state.sbClient.from("transport_incidents").insert([inc]);
+            if (error) {
+              cloudOk = false;
+              showToast("Erreur Supabase: " + (error.message || "vérifiez le script SQL"));
+            }
+          } catch (e) {
+            cloudOk = false;
+          }
+        }
+
+        const pushTitle = "TAYAL MGX • " + inc.problem_type + " (" + inc.line_name + ")";
+        const pushBody = inc.system_type + " | " + inc.prestataire + " | Entrée: " + inc.entry_time +
+          (inc.details ? " — " + inc.details : "");
+        sendOneSignalPush(pushTitle, pushBody);
+        return cloudOk;
+      }
+
+      async function updateIncident(id, patch) {
+        const idx = state.incidents.findIndex((x) => x.id === id);
+        if (idx === -1) return;
+        state.incidents[idx] = Object.assign({}, state.incidents[idx], patch);
+        saveLocalIncidents();
+        renderAll();
+        broadcastLocal("UPDATE", state.incidents[idx]);
+
+        if (state.sbClient) {
+          try {
+            await state.sbClient.from("transport_incidents").update(patch).eq("id", id);
+          } catch (e) {}
+        }
+      }
+
+      async function deleteIncident(id) {
+        state.incidents = state.incidents.filter((x) => x.id !== id);
+        saveLocalIncidents();
+        renderAll();
+        broadcastLocal("DELETE", { id });
+
+        if (state.sbClient) {
+          try {
+            await state.sbClient.from("transport_incidents").delete().eq("id", id);
+          } catch (e) {}
+        }
+      }
+
+      /* Rendering */
+      function renderCard(inc, isViewer) {
+        const isAutre = inc.problem_type !== "Retard";
+        const probBadge = isAutre
+          ? `<span class="badge badge-autre">Autre problème</span>`
+          : `<span class="badge badge-retard">Retard</span>`;
+        const vuBadge = inc.is_seen
+          ? `<span class="badge badge-vu">✓ Vu</span>`
+          : "";
+
+        const photoHtml = inc.photo_data
+          ? `<img src="${inc.photo_data}" class="inc-photo" data-full-photo="1" alt="Photo" />`
+          : "";
+
+        const detailsHtml = inc.details
+          ? `<div class="inc-details">${escapeHtml(inc.details)}</div>`
+          : "";
+
+        const noteHtml = inc.viewer_note
+          ? `<div class="viewer-note-box"><strong>Note :</strong> ${escapeHtml(inc.viewer_note)}</div>`
+          : "";
+
+        let actionsHtml = "";
+        if (isViewer) {
+          const vuBtn = inc.is_seen
+            ? ""
+            : `<button type="button" class="btn-vu" data-act="vu" data-id="${inc.id}">✓ Marquer comme Vu</button>`;
+          actionsHtml = `
+            <div class="inc-actions">
+              ${vuBtn}
+              <button type="button" class="btn-note-toggle" data-act="toggle-note" data-id="${inc.id}">
+                ${inc.viewer_note ? "Modifier la note" : "Ajouter une note"}
+              </button>
+            </div>
+            <div class="note-editor hidden" id="note-ed-${inc.id}">
+              <input type="text" class="input-std" id="note-inp-${inc.id}" value="${escapeHtml(inc.viewer_note || "")}" placeholder="Écrire une note ou directive..." />
+              <button type="button" class="btn-vu" data-act="save-note" data-id="${inc.id}">OK</button>
+            </div>
+          `;
+        } else {
+          actionsHtml = `
+            <div class="inc-actions">
+              <button type="button" class="btn-del" data-act="del" data-id="${inc.id}">Supprimer</button>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="inc-card ${isAutre ? "type-autre" : ""}">
+            <div class="inc-top">
+              <div class="badges">
+                ${probBadge}
+                <span class="badge badge-sys">${escapeHtml(inc.system_type)}</span>
+                <span class="badge badge-prest">${escapeHtml(inc.prestataire)}</span>
+                ${vuBadge}
+              </div>
+              <div class="inc-date">${formatDateTime(inc.created_at)}</div>
+            </div>
+            <div class="inc-line">${escapeHtml(inc.line_name)}</div>
+            <div class="inc-meta">Heure d'entrée du bus : <strong>${escapeHtml(inc.entry_time)}</strong></div>
+            ${detailsHtml}
+            ${photoHtml}
+            ${noteHtml}
+            ${actionsHtml}
+          </article>
+        `;
+      }
+
+      function renderAll() {
+        const todayCount = state.incidents.filter((x) => isToday(x.created_at)).length;
+        const unreadCount = state.incidents.filter((x) => !x.is_seen).length;
+
+        $("kpi-today").textContent = todayCount;
+        $("kpi-unread").textContent = unreadCount;
+        $("hist-count").textContent = state.incidents.length;
+
+        const vFeed = $("viewer-feed");
+        if (state.incidents.length === 0) {
+          vFeed.innerHTML = `<div class="empty-state">Aucun signalement enregistré pour le moment.</div>`;
+        } else {
+          vFeed.innerHTML = state.incidents.map((inc) => renderCard(inc, true)).join("");
+        }
+
+        const oFeed = $("op-feed");
+        if (state.incidents.length === 0) {
+          oFeed.innerHTML = `<div class="empty-state">Aucun signalement dans l'historique.</div>`;
+        } else {
+          oFeed.innerHTML = state.incidents.map((inc) => renderCard(inc, false)).join("");
+        }
+      }
+
+      /* Navigation */
+      function showScreen(role) {
+        state.role = role;
+        $("login-screen").classList.toggle("hidden", role !== null);
+        $("viewer-screen").classList.toggle("hidden", role !== "viewer");
+        $("operator-screen").classList.toggle("hidden", role !== "operator");
+        if (role) {
+          safeSet(STORAGE_ROLE, role);
+          renderAll();
+          if (role === "viewer") {
+            updateNotifBtnUI();
+            const cfg = getConfig();
+            if (cfg.osApp && window.location.protocol.startsWith("http")) {
+              initOneSignal(cfg.osApp, false);
+            }
+          }
+        }
+      }
+
+      function logout() {
+        try { localStorage.removeItem(STORAGE_ROLE); } catch (e) {}
+        $("op-login-box").classList.add("hidden");
+        $("op-pin-input").value = "";
+        $("login-error").textContent = "";
+        showScreen(null);
+      }
+
+      /* Line Picker Modal */
+      function renderLineList(filterText) {
+        const list = state.system === "Surface" ? SURFACE_LINES : SHIFT_LINES;
+        const q = (filterText || "").trim().toLowerCase();
+        const filtered = q ? list.filter((l) => l.toLowerCase().includes(q)) : list;
+        const container = $("line-list");
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="empty-state" style="padding:20px;">Aucune ligne trouvée</div>`;
+          return;
+        }
+        container.innerHTML = filtered
+          .map((line) => `<button type="button" class="line-item" data-line="${escapeHtml(line)}">${escapeHtml(line)}</button>`)
+          .join("");
+      }
+
+      /* Photo Compression */
+      function compressImage(file, cb) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 900;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            cb(canvas.toDataURL("image/jpeg", 0.72));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* Bind Events */
+      function bindEvents() {
+        $("notif-pill").addEventListener("click", () => $("notif-pill").classList.remove("show"));
+
+        $("btn-enter-viewer").addEventListener("click", () => {
+          playChime();
+          requestNotificationsAuto(false);
+          showScreen("viewer");
+        });
+
+        $("btn-viewer-notif").addEventListener("click", () => {
+          requestNotificationsAuto(true);
+        });
+
+        $("btn-show-op").addEventListener("click", () => {
+          $("op-login-box").classList.toggle("hidden");
+          if (!$("op-login-box").classList.contains("hidden")) {
+            $("op-pin-input").focus();
+          }
+        });
+
+        function submitOpPin() {
+          const val = $("op-pin-input").value.trim();
+          if (val === OP_CODE) {
+            $("login-error").textContent = "";
+            showScreen("operator");
+          } else {
+            $("login-error").textContent = "Code d'accès incorrect.";
+          }
+        }
+
+        $("btn-op-submit").addEventListener("click", submitOpPin);
+        $("op-pin-input").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") submitOpPin();
+        });
+
+        $("btn-viewer-logout").addEventListener("click", logout);
+        $("btn-op-logout").addEventListener("click", logout);
+
+        // Operator Tabs
+        $("tab-new").addEventListener("click", () => {
+          $("tab-new").classList.add("active");
+          $("tab-hist").classList.remove("active");
+          $("panel-new").classList.remove("hidden");
+          $("panel-hist").classList.add("hidden");
+        });
+        $("tab-hist").addEventListener("click", () => {
+          $("tab-hist").classList.add("active");
+          $("tab-new").classList.remove("active");
+          $("panel-hist").classList.remove("hidden");
+          $("panel-new").classList.add("hidden");
+        });
+
+        // System Toggle
+        document.querySelectorAll("[data-sys]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("[data-sys]").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.system = btn.getAttribute("data-sys");
+            state.line = "";
+            $("selected-line-text").textContent = "Sélectionner une ligne...";
+            $("btn-open-lines").classList.add("placeholder");
+          });
+        });
+
+        // Prestataire Toggle
+        document.querySelectorAll("[data-prest]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("[data-prest]").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.prestataire = btn.getAttribute("data-prest");
+          });
+        });
+
+        // Problem Toggle
+        document.querySelectorAll("[data-prob]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("[data-prob]").forEach((b) => b.classList.remove("active-amber", "active-rose"));
+            state.problem = btn.getAttribute("data-prob");
+            btn.classList.add(state.problem === "Retard" ? "active-amber" : "active-rose");
+          });
+        });
+
+        $("btn-time-now").addEventListener("click", setEntryTimeNow);
+
+        // Line Modal
+        $("btn-open-lines").addEventListener("click", () => {
+          $("modal-lines-title").textContent = "Lignes " + state.system + " (" +
+            (state.system === "Surface" ? SURFACE_LINES.length : SHIFT_LINES.length) + ")";
+          $("line-search-input").value = "";
+          renderLineList("");
+          $("modal-lines").classList.remove("hidden");
+          setTimeout(() => $("line-search-input").focus(), 50);
+        });
+
+        $("btn-close-lines").addEventListener("click", () => $("modal-lines").classList.add("hidden"));
+        $("modal-lines").addEventListener("click", (e) => {
+          if (e.target === $("modal-lines")) $("modal-lines").classList.add("hidden");
+        });
+
+        $("line-search-input").addEventListener("input", (e) => renderLineList(e.target.value));
+
+        $("line-list").addEventListener("click", (e) => {
+          const item = e.target.closest(".line-item");
+          if (!item) return;
+          state.line = item.getAttribute("data-line");
+          $("selected-line-text").textContent = state.line;
+          $("btn-open-lines").classList.remove("placeholder");
+          $("modal-lines").classList.add("hidden");
+        });
+
+        // Photo
+        $("btn-pick-photo").addEventListener("click", () => $("input-photo").click());
+        $("input-photo").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          compressImage(file, (dataUrl) => {
+            state.photoData = dataUrl;
+            $("photo-preview").src = dataUrl;
+            $("photo-preview-wrap").classList.remove("hidden");
+          });
+        });
+        $("btn-remove-photo").addEventListener("click", () => {
+          state.photoData = null;
+          $("input-photo").value = "";
+          $("photo-preview-wrap").classList.add("hidden");
+        });
+
+        // Submit Incident
+        $("btn-submit-incident").addEventListener("click", async () => {
+          if (!state.line) {
+            showToast("Veuillez sélectionner une ligne.");
+            return;
+          }
+          const entryTime = getEntryTimeStr();
+          const details = $("input-details").value.trim();
+
+          const inc = {
+            id: "inc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            created_at: new Date().toISOString(),
+            system_type: state.system,
+            line_name: state.line,
+            prestataire: state.prestataire,
+            entry_time: entryTime,
+            problem_type: state.problem,
+            details: details,
+            photo_data: state.photoData,
+            is_seen: false,
+            seen_at: null,
+            viewer_note: ""
+          };
+
+          $("btn-submit-incident").disabled = true;
+          const cloudOk = await createIncident(inc);
+          $("btn-submit-incident").disabled = false;
+
+          state.line = "";
+          state.photoData = null;
+          $("selected-line-text").textContent = "Sélectionner une ligne...";
+          $("btn-open-lines").classList.add("placeholder");
+          $("input-details").value = "";
+          $("input-photo").value = "";
+          $("photo-preview-wrap").classList.add("hidden");
+          setEntryTimeNow();
+
+          if (cloudOk) {
+            showToast("Signalement envoyé en direct ✓");
+          }
+        });
+
+        // Feed Delegation
+        document.body.addEventListener("click", (e) => {
+          if (e.target.matches("[data-full-photo]")) {
+            $("lightbox-img").src = e.target.src;
+            $("modal-lightbox").classList.remove("hidden");
+            return;
+          }
+          const btn = e.target.closest("[data-act]");
+          if (!btn) return;
+          const act = btn.getAttribute("data-act");
+          const id = btn.getAttribute("data-id");
+
+          if (act === "vu") {
+            updateIncident(id, { is_seen: true, seen_at: new Date().toISOString() });
+          } else if (act === "toggle-note") {
+            const ed = $("note-ed-" + id);
+            if (ed) {
+              ed.classList.toggle("hidden");
+              if (!ed.classList.contains("hidden")) $("note-inp-" + id).focus();
+            }
+          } else if (act === "save-note") {
+            const val = ($("note-inp-" + id)?.value || "").trim();
+            updateIncident(id, { viewer_note: val, is_seen: true, seen_at: new Date().toISOString() });
+            showToast("Note enregistrée ✓");
+          } else if (act === "del") {
+            if (confirm("Supprimer ce signalement ?")) {
+              deleteIncident(id);
+              showToast("Signalement supprimé");
+            }
+          }
+        });
+
+        $("modal-lightbox").addEventListener("click", () => $("modal-lightbox").classList.add("hidden"));
+
+        // Settings Modal
+        $("btn-open-settings").addEventListener("click", () => {
+          const cfg = getConfig();
+          $("cfg-sb-url").value = cfg.sbUrl || "";
+          $("cfg-sb-key").value = cfg.sbKey || "";
+          $("cfg-os-app").value = cfg.osApp || "";
+          $("cfg-os-key").value = cfg.osKey || "";
+          $("modal-settings").classList.remove("hidden");
+        });
+
+        $("btn-close-settings").addEventListener("click", () => $("modal-settings").classList.add("hidden"));
+        $("modal-settings").addEventListener("click", (e) => {
+          if (e.target === $("modal-settings")) $("modal-settings").classList.add("hidden");
+        });
+
+        $("btn-save-cfg").addEventListener("click", () => {
+          const cfg = {
+            sbUrl: $("cfg-sb-url").value.trim(),
+            sbKey: $("cfg-sb-key").value.trim(),
+            osApp: $("cfg-os-app").value.trim(),
+            osKey: $("cfg-os-key").value.trim()
+          };
+          safeSet(STORAGE_CFG, cfg);
+          $("modal-settings").classList.add("hidden");
+          initSupabaseIfConfigured();
+          showToast("Configuration enregistrée ✓");
+        });
+
+        $("btn-test-push").addEventListener("click", async () => {
+          const cfg = {
+            sbUrl: $("cfg-sb-url").value.trim(),
+            sbKey: $("cfg-sb-key").value.trim(),
+            osApp: $("cfg-os-app").value.trim(),
+            osKey: $("cfg-os-key").value.trim()
+          };
+          safeSet(STORAGE_CFG, cfg);
+          if (!cfg.osApp || !cfg.osKey) {
+            showToast("Renseignez App ID et REST API Key OneSignal");
+            return;
+          }
+          await sendOneSignalPush("TAYAL • MGX Test", "Notification Push opérationnelle !");
+          showToast("Notification test envoyée ✓");
+        });
+
+        $("btn-copy-sql").addEventListener("click", () => {
+          const sql = $("sql-code").textContent;
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(sql).then(() => showToast("Script SQL copié ✓"));
+          } else {
+            showToast("Sélectionnez le SQL manuellement");
+          }
+        });
+      }
+
+      /* Init */
+      document.addEventListener("DOMContentLoaded", () => {
+        populateTimeSelects();
+        setEntryTimeNow();
+        loadLocalIncidents();
+        state.incidents.forEach((item) => state.alertedIds.add(item.id));
+        bindEvents();
+        registerLocalServiceWorker();
+        initLocalSync();
+        initSupabaseIfConfigured();
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") {
+            fetchFromSupabase(true);
+          }
+        });
+
+        ["click", "touchstart"].forEach((evt) => {
+          document.addEventListener(evt, unlockAudio, { passive: true });
+        });
+
+        const savedRole = safeGet(STORAGE_ROLE, null);
+        if (savedRole === "viewer" || savedRole === "operator") {
+          showScreen(savedRole);
+        } else {
+          showScreen(null);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
